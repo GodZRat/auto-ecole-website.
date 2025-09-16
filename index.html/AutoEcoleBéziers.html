@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveElite Pro - Auto-École Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-navy: #1e3a8a;
+            --primary-blue: #3b82f6;
+            --accent-yellow: #fbbf24;
+            --dark-gray: #1f2937;
+            --light-gray: #f8fafc;
+            --white: #ffffff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            overflow-x: hidden;
+        }
+        
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        
+        /* Navigation Styles */
+        .navbar {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            background: rgba(30, 58, 138, 0.95);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar.scrolled .nav-link {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .navbar.scrolled .nav-link:hover {
+            color: var(--accent-yellow);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-yellow);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-yellow), #f59e0b);
+            color: white;
+            font-weight: 600;
+            padding: 12px 32px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));
+            color: white;
+            font-weight: 600;
+            padding: 12px 32px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(30, 58, 138, 0.4);
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Hero Section */
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.8), rgba(59, 130, 246, 0.6)),
+                        url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Page Transitions */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Form Styles */
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #ef4444;
+        }
+        
+        .form-input.success {
+            border-color: #10b981;
+        }
+        
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s ease;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s ease;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-bg {
+                background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(59, 130, 246, 0.7)),
+                            url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Success/Error Messages */
+        .message {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 16px 0;
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        /* FAQ Accordion */
+        .faq-item {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .faq-question {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .faq-question:hover {
+            color: var(--primary-blue);
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .faq-answer.open {
+            max-height: 200px;
+        }
+        
+        /* Service Cards */
+        .service-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.8), rgba(59, 130, 246, 0.6));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .service-card:hover::before {
+            opacity: 1;
+        }
+        
+        .service-card .content {
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover .content {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-car text-white text-xl"></i>
+                </div>
+                <div>
+                    <div class="font-playfair text-2xl font-bold text-gray-800">DriveElite Pro</div>
+                    <div class="text-xs text-gray-600">Auto-École Premium</div>
+                </div>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="#" class="nav-link text-gray-700 hover:text-blue-600 font-medium active" onclick="showPage('accueil')">Accueil</a>
+                <a href="#" class="nav-link text-gray-700 hover:text-blue-600 font-medium" onclick="showPage('apropos')">À propos</a>
+                <a href="#" class="nav-link text-gray-700 hover:text-blue-600 font-medium" onclick="showPage('services')">Services</a>
+                <a href="#" class="nav-link text-gray-700 hover:text-blue-600 font-medium" onclick="showPage('aide')">Aide / FAQ</a>
+                <a href="#" class="nav-link text-gray-700 hover:text-blue-600 font-medium" onclick="showPage('contact')">Contact</a>
+                <button class="btn-primary" onclick="openReservation()">
+                    Réserver une leçon
+                </button>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="lg:hidden text-gray-700 text-2xl" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu lg:hidden fixed top-0 left-0 w-full h-full bg-white z-40 pt-20">
+            <div class="flex flex-col space-y-6 px-6">
+                <a href="#" class="text-gray-700 text-xl font-medium py-3 border-b" onclick="showPage('accueil'); toggleMobileMenu()">Accueil</a>
+                <a href="#" class="text-gray-700 text-xl font-medium py-3 border-b" onclick="showPage('apropos'); toggleMobileMenu()">À propos</a>
+                <a href="#" class="text-gray-700 text-xl font-medium py-3 border-b" onclick="showPage('services'); toggleMobileMenu()">Services</a>
+                <a href="#" class="text-gray-700 text-xl font-medium py-3 border-b" onclick="showPage('aide'); toggleMobileMenu()">Aide / FAQ</a>
+                <a href="#" class="text-gray-700 text-xl font-medium py-3 border-b" onclick="showPage('contact'); toggleMobileMenu()">Contact</a>
+                <button class="btn-primary w-fit mt-6" onclick="openReservation(); toggleMobileMenu()">
+                    Réserver une leçon
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page: Accueil -->
+    <div id="accueil" class="page active">
+        <!-- Hero Section -->
+        <section class="hero-bg flex items-center justify-center text-white relative">
+            <div class="absolute inset-0 bg-black opacity-20"></div>
+            <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+                <h1 class="font-playfair text-5xl md:text-7xl font-bold mb-6 fade-in">
+                    Votre réussite au volant commence ici
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 fade-in opacity-90 max-w-3xl mx-auto">
+                    DriveElite Pro vous accompagne vers l'excellence avec une formation personnalisée, 
+                    des moniteurs experts et les dernières technologies d'apprentissage.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center fade-in">
+                    <button class="btn-primary text-lg px-8 py-4" onclick="openReservation()">
+                        <i class="fas fa-calendar-plus mr-3"></i>
+                        Réserver ma première leçon
+                    </button>
+                    <button class="btn-secondary text-lg px-8 py-4" onclick="showPage('services')">
+                        <i class="fas fa-info-circle mr-3"></i>
+                        Découvrir nos services
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <i class="fas fa-chevron-down text-white text-2xl opacity-70"></i>
+            </div>
+        </section>
+        
+        <!-- Features Section -->
+        <section class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold text-gray-900 mb-6 fade-in">
+                        Pourquoi choisir DriveElite Pro ?
+                    </h2>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto fade-in">
+                        Une approche moderne et personnalisée pour votre apprentissage de la conduite
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="card p-8 text-center fade-in">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-graduation-cap text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Moniteurs Experts</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Nos moniteurs diplômés d'État possèdent une expérience moyenne de 15 ans 
+                            et suivent une formation continue pour rester à la pointe.
+                        </p>
+                    </div>
+                    
+                    <div class="card p-8 text-center fade-in">
+                        <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-trophy text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Taux de Réussite 96%</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Notre méthode pédagogique éprouvée et notre suivi personnalisé 
+                            garantissent un taux de réussite exceptionnel au premier passage.
+                        </p>
+                    </div>
+                    
+                    <div class="card p-8 text-center fade-in">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-mobile-alt text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Technologie Avancée</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Application mobile, simulateurs de conduite, suivi en temps réel 
+                            et outils numériques pour optimiser votre apprentissage.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Stats Section -->
+        <section class="py-20 bg-gradient-to-br from-blue-900 to-blue-800 text-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid md:grid-cols-4 gap-8 text-center">
+                    <div class="fade-in">
+                        <div class="text-5xl font-bold text-yellow-400 mb-2">25000+</div>
+                        <div class="text-xl font-medium">Élèves formés</div>
+                    </div>
+                    <div class="fade-in">
+                        <div class="text-5xl font-bold text-yellow-400 mb-2">96%</div>
+                        <div class="text-xl font-medium">Taux de réussite</div>
+                    </div>
+                    <div class="fade-in">
+                        <div class="text-5xl font-bold text-yellow-400 mb-2">30</div>
+                        <div class="text-xl font-medium">Années d'expérience</div>
+                    </div>
+                    <div class="fade-in">
+                        <div class="text-5xl font-bold text-yellow-400 mb-2">18</div>
+                        <div class="text-xl font-medium">Moniteurs experts</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Page: À propos -->
+    <div id="apropos" class="page">
+        <section class="pt-32 pb-20 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h1 class="font-playfair text-5xl md:text-6xl font-bold text-gray-900 mb-6 fade-in">
+                        À propos de DriveElite Pro
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto fade-in">
+                        Depuis 30 ans, nous formons les conducteurs de demain avec passion et excellence
+                    </p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-16 items-center mb-20">
+                    <div class="slide-in-left">
+                        <h2 class="font-playfair text-4xl font-bold text-gray-900 mb-6">Notre Histoire</h2>
+                        <p class="text-gray-600 text-lg leading-relaxed mb-6">
+                            Fondée en 1993 par Jean-Michel Dubois, ancien instructeur de l'École Nationale de Police, 
+                            DriveElite Pro s'est imposée comme la référence en matière de formation à la conduite dans la région.
+                        </p>
+                        <p class="text-gray-600 text-lg leading-relaxed mb-6">
+                            Notre philosophie repose sur trois piliers fondamentaux : l'excellence pédagogique, 
+                            la sécurité routière et l'innovation technologique. Nous croyons que chaque élève 
+                            mérite une formation personnalisée et de qualité supérieure.
+                        </p>
+                        <p class="text-gray-600 text-lg leading-relaxed">
+                            Aujourd'hui, avec plus de 25 000 élèves formés et un taux de réussite de 96%, 
+                            nous continuons d'innover pour offrir la meilleure expérience d'apprentissage possible.
+                        </p>
+                    </div>
+                    <div class="slide-in-right">
+                        <img src="https://images.unsplash.com/photo-1544717297-fa95b6ee9643?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Auto-école moderne" 
+                             class="rounded-2xl shadow-2xl w-full h-96 object-cover">
+                    </div>
+                </div>
+                
+                <!-- Équipe -->
+                <div class="mb-20">
+                    <h2 class="font-playfair text-4xl font-bold text-gray-900 text-center mb-16 fade-in">
+                        Notre Équipe d'Experts
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="card text-center fade-in">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                                 alt="Jean-Michel Dubois" 
+                                 class="w-32 h-32 rounded-full mx-auto mb-6 object-cover">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Jean-Michel Dubois</h3>
+                            <p class="text-blue-600 font-semibold mb-4">Directeur & Moniteur Expert</p>
+                            <p class="text-gray-600">
+                                30 ans d'expérience, ancien instructeur police, 
+                                spécialiste conduite défensive et formation VIP.
+                            </p>
+                        </div>
+                        
+                        <div class="card text-center fade-in">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616c6d4e6e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                                 alt="Marie Dubois" 
+                                 class="w-32 h-32 rounded-full mx-auto mb-6 object-cover">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Marie Dubois</h3>
+                            <p class="text-blue-600 font-semibold mb-4">Monitrice Senior</p>
+                            <p class="text-gray-600">
+                                18 ans d'expérience, psychologue de formation, 
+                                spécialiste jeunes conducteurs et conduite accompagnée.
+                            </p>
+                        </div>
+                        
+                        <div class="card text-center fade-in">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                                 alt="Pierre Martin" 
+                                 class="w-32 h-32 rounded-full mx-auto mb-6 object-cover">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Pierre Martin</h3>
+                            <p class="text-blue-600 font-semibold mb-4">Moniteur Moto Expert</p>
+                            <p class="text-gray-600">
+                                15 ans d'expérience, ancien champion régional, 
+                                spécialiste permis moto et formation sécurité.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Valeurs -->
+                <div class="bg-gray-50 rounded-3xl p-12">
+                    <h2 class="font-playfair text-4xl font-bold text-gray-900 text-center mb-12 fade-in">
+                        Nos Valeurs
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-shield-alt text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Sécurité</h3>
+                            <p class="text-gray-600">
+                                La sécurité routière est au cœur de notre enseignement
+                            </p>
+                        </div>
+                        
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-star text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Excellence</h3>
+                            <p class="text-gray-600">
+                                Nous visons l'excellence dans chaque aspect de notre formation
+                            </p>
+                        </div>
+                        
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-heart text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Bienveillance</h3>
+                            <p class="text-gray-600">
+                                Un accompagnement personnalisé et bienveillant pour chaque élève
+                            </p>
+                        </div>
+                        
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-rocket text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Innovation</h3>
+                            <p class="text-gray-600">
+                                Les dernières technologies au service de votre apprentissage
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Page: Services -->
+    <div id="services" class="page">
+        <section class="pt-32 pb-20 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h1 class="font-playfair text-5xl md:text-6xl font-bold text-gray-900 mb-6 fade-in">
+                        Nos Services Premium
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto fade-in">
+                        Des formations complètes et personnalisées pour tous vos besoins de conduite
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 mb-16">
+                    <!-- Service 1: Code de la route -->
+                    <div class="service-card card overflow-hidden fade-in">
+                        <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Formation code de la route" 
+                             class="w-full h-64 object-cover">
+                        <div class="content p-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">Formation Code de la Route</h3>
+                            <p class="text-gray-600 mb-6 leading-relaxed">
+                                Formation théorique complète avec cours en salle, plateforme e-learning 24h/24, 
+                                tests blancs illimités et suivi personnalisé de vos progrès.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-3xl font-bold text-blue-600">299€</div>
+                                <button class="btn-primary" onclick="openReservation('code')">
+                                    Réserver
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 2: Permis B -->
+                    <div class="service-card card overflow-hidden fade-in">
+                        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Formation permis B" 
+                             class="w-full h-64 object-cover">
+                        <div class="content p-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">Permis B Traditionnel</h3>
+                            <p class="text-gray-600 mb-6 leading-relaxed">
+                                Formation pratique complète avec 20h de conduite minimum, véhicules récents, 
+                                moniteurs expérimentés et préparation intensive à l'examen.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-3xl font-bold text-blue-600">1299€</div>
+                                <button class="btn-primary" onclick="openReservation('permisB')">
+                                    Réserver
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 3: Conduite Accompagnée -->
+                    <div class="service-card card overflow-hidden fade-in">
+                        <img src="https://images.unsplash.com/photo-1544717297-fa95b6ee9643?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Conduite accompagnée" 
+                             class="w-full h-64 object-cover">
+                        <div class="content p-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">Conduite Accompagnée (AAC)</h3>
+                            <p class="text-gray-600 mb-6 leading-relaxed">
+                                Formation dès 15 ans avec phase initiale de 20h, suivi personnalisé, 
+                                rendez-vous pédagogiques et accompagnement des parents.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-3xl font-bold text-blue-600">1199€</div>
+                                <button class="btn-primary" onclick="openReservation('aac')">
+                                    Réserver
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 4: Permis Moto -->
+                    <div class="service-card card overflow-hidden fade-in">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Formation permis moto" 
+                             class="w-full h-64 object-cover">
+                        <div class="content p-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">Permis Moto A2</h3>
+                            <p class="text-gray-600 mb-6 leading-relaxed">
+                                Formation complète avec plateau privé, motos récentes, équipements de sécurité 
+                                fournis et moniteur spécialisé deux-roues.
+                            </p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-3xl font-bold text-blue-600">899€</div>
+                                <button class="btn-primary" onclick="openReservation('moto')">
+                                    Réserver
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Services Additionnels -->
+                <div class="bg-gray-50 rounded-3xl p-12">
+                    <h2 class="font-playfair text-4xl font-bold text-gray-900 text-center mb-12 fade-in">
+                        Services Additionnels
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-redo text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Heures Supplémentaires</h3>
+                            <p class="text-gray-600 mb-4">
+                                Perfectionnez votre conduite avec des heures additionnelles
+                            </p>
+                            <div class="text-2xl font-bold text-green-600">45€/h</div>
+                        </div>
+                        
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-car-crash text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">Conduite Défensive</h3>
+                            <p class="text-gray-600 mb-4">
+                                Stage de perfectionnement pour conducteurs expérimentés
+                            </p>
+                            <div class="text-2xl font-bold text-purple-600">199€</div>
+                        </div>
+                        
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-mobile-alt text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3">App Mobile Premium</h3>
+                            <p class="text-gray-600 mb-4">
+                                Suivi en temps réel, tests, planning et communication
+                            </p>
+                            <div class="text-2xl font-bold text-red-600">Inclus</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Page: Aide / FAQ -->
+    <div id="aide" class="page">
+        <section class="pt-32 pb-20 bg-white">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h1 class="font-playfair text-5xl md:text-6xl font-bold text-gray-900 mb-6 fade-in">
+                        Aide & Questions Fréquentes
+                    </h1>
+                    <p class="text-xl text-gray-600 fade-in">
+                        Trouvez rapidement les réponses à vos questions
+                    </p>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- FAQ Item 1 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(1)">
+                            <h3 class="text-xl font-semibold text-gray-900">Comment m'inscrire à DriveElite Pro ?</h3>
+                            <i id="faq-icon-1" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-1" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                L'inscription est simple et rapide. Vous pouvez vous inscrire directement en ligne via notre formulaire, 
+                                par téléphone au 01 23 45 67 89, ou en vous rendant dans nos locaux. Nous vous accompagnons dans toutes 
+                                les démarches administratives et vous aidons à constituer votre dossier.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Item 2 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(2)">
+                            <h3 class="text-xl font-semibold text-gray-900">Quels documents dois-je fournir ?</h3>
+                            <i id="faq-icon-2" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-2" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                Pour votre inscription, vous devez fournir : une pièce d'identité valide, un justificatif de domicile 
+                                de moins de 6 mois, 4 photos d'identité aux normes, l'attestation de recensement (pour les moins de 25 ans), 
+                                et le cas échéant, votre ASSR2 ou ASR. Nous vous guidons pour chaque document.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Item 3 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(3)">
+                            <h3 class="text-xl font-semibold text-gray-900">Comment réserver mes heures de conduite ?</h3>
+                            <i id="faq-icon-3" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-3" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                La réservation est flexible et adaptée à votre emploi du temps. Vous pouvez réserver via notre application mobile, 
+                                par téléphone, ou directement avec votre moniteur. Nous proposons des créneaux du lundi au samedi, 
+                                de 8h à 20h, avec possibilité d'annulation jusqu'à 48h avant.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Item 4 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(4)">
+                            <h3 class="text-xl font-semibold text-gray-900">Quel est votre taux de réussite ?</h3>
+                            <i id="faq-icon-4" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-4" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                Notre taux de réussite est de 96% au premier passage, bien au-dessus de la moyenne nationale. 
+                                Ce résultat exceptionnel s'explique par notre méthode pédagogique personnalisée, 
+                                l'expérience de nos moniteurs et notre suivi rigoureux de chaque élève.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Item 5 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(5)">
+                            <h3 class="text-xl font-semibold text-gray-900">Proposez-vous des facilités de paiement ?</h3>
+                            <i id="faq-icon-5" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-5" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                Oui, nous proposons plusieurs solutions de financement : paiement en 3 fois sans frais, 
+                                paiement échelonné sur 6 ou 12 mois, et nous acceptons les financements CPF. 
+                                Nous étudions chaque situation pour trouver la solution la plus adaptée.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Item 6 -->
+                    <div class="faq-item bg-white border border-gray-200 rounded-2xl p-6 fade-in">
+                        <div class="faq-question flex justify-between items-center cursor-pointer" onclick="toggleFAQ(6)">
+                            <h3 class="text-xl font-semibold text-gray-900">Que se passe-t-il en cas d'échec à l'examen ?</h3>
+                            <i id="faq-icon-6" class="fas fa-plus text-blue-600 text-xl"></i>
+                        </div>
+                        <div id="faq-answer-6" class="faq-answer mt-4">
+                            <p class="text-gray-600 leading-relaxed">
+                                En cas d'échec, nous analysons avec vous les points à améliorer et proposons un programme 
+                                de perfectionnement personnalisé. Les heures supplémentaires sont facturées au tarif préférentiel 
+                                de 40€/h pour nos élèves, et nous vous accompagnons jusqu'à la réussite.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Support -->
+                <div class="mt-16 bg-blue-50 rounded-3xl p-12 text-center fade-in">
+                    <h2 class="font-playfair text-3xl font-bold text-gray-900 mb-4">
+                        Vous ne trouvez pas votre réponse ?
+                    </h2>
+                    <p class="text-xl text-gray-600 mb-8">
+                        Notre équipe est là pour vous aider et répondre à toutes vos questions
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button class="btn-primary" onclick="showPage('contact')">
+                            <i class="fas fa-envelope mr-3"></i>
+                            Nous contacter
+                        </button>
+                        <a href="tel:0123456789" class="btn-secondary">
+                            <i class="fas fa-phone mr-3"></i>
+                            01 23 45 67 89
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Page: Contact -->
+    <div id="contact" class="page">
+        <section class="pt-32 pb-20 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h1 class="font-playfair text-5xl md:text-6xl font-bold text-gray-900 mb-6 fade-in">
+                        Contactez-nous
+                    </h1>
+                    <p class="text-xl text-gray-600 fade-in">
+                        Nous sommes là pour répondre à toutes vos questions
+                    </p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-16">
+                    <!-- Formulaire de contact -->
+                    <div class="fade-in">
+                        <div class="card p-8">
+                            <h2 class="font-playfair text-3xl font-bold text-gray-900 mb-8">
+                                Envoyez-nous un message
+                            </h2>
+                            
+                            <form id="contactForm" onsubmit="submitContactForm(event)">
+                                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Prénom *</label>
+                                        <input type="text" id="firstName" class="form-input" required>
+                                        <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nom *</label>
+                                        <input type="text" id="lastName" class="form-input" required>
+                                        <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
+                                    <input type="email" id="email" class="form-input" required>
+                                    <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Téléphone</label>
+                                    <input type="tel" id="phone" class="form-input">
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Sujet *</label>
+                                    <select id="subject" class="form-input" required>
+                                        <option value="">Choisissez un sujet</option>
+                                        <option value="inscription">Demande d'inscription</option>
+                                        <option value="information">Demande d'information</option>
+                                        <option value="planning">Question sur le planning</option>
+                                        <option value="tarif">Question sur les tarifs</option>
+                                        <option value="autre">Autre</option>
+                                    </select>
+                                    <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                                </div>
+                                
+                                <div class="mb-8">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Message *</label>
+                                    <textarea id="message" rows="5" class="form-input" required 
+                                              placeholder="Décrivez votre demande en détail..."></textarea>
+                                    <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                                </div>
+                                
+                                <button type="submit" class="btn-primary w-full text-lg py-4" id="submitBtn">
+                                    <span id="submitText">
+                                        <i class="fas fa-paper-plane mr-3"></i>
+                                        Envoyer le message
+                                    </span>
+                                    <span id="submitLoading" class="hidden">
+                                        <div class="loading mr-3"></div>
+                                        Envoi en cours...
+                                    </span>
+                                </button>
+                            </form>
+                            
+                            <div id="formMessage"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Informations de contact -->
+                    <div class="fade-in">
+                        <div class="space-y-8">
+                            <!-- Coordonnées -->
+                            <div class="card p-8">
+                                <h3 class="font-playfair text-2xl font-bold text-gray-900 mb-6">
+                                    Nos Coordonnées
+                                </h3>
+                                
+                                <div class="space-y-6">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-map-marker-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900 mb-1">Adresse</h4>
+                                            <p class="text-gray-600">
+                                                123 Avenue de la République<br>
+                                                75011 Paris, France
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-phone text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900 mb-1">Téléphone</h4>
+                                            <a href="tel:0123456789" class="text-blue-600 hover:text-blue-800 transition-colors">
+                                                01 23 45 67 89
+                                            </a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-700 rounded-full flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-envelope text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900 mb-1">Email</h4>
+                                            <a href="mailto:contact@driveelitepro.fr" class="text-blue-600 hover:text-blue-800 transition-colors">
+                                                contact@driveelitepro.fr
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Horaires -->
+                            <div class="card p-8">
+                                <h3 class="font-playfair text-2xl font-bold text-gray-900 mb-6">
+                                    Horaires d'Ouverture
+                                </h3>
+                                
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Lundi - Vendredi</span>
+                                        <span class="font-semibold text-gray-900">8h00 - 20h00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Samedi</span>
+                                        <span class="font-semibold text-gray-900">8h00 - 18h00</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Dimanche</span>
+                                        <span class="font-semibold text-red-600">Fermé</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Carte -->
+                            <div class="card overflow-hidden">
+                                <div class="h-64 bg-gray-200 relative">
+                                    <iframe 
+                                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9916256937595!2d2.3522219156743!3d48.85837007928746!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e671d877937b0f%3A0xb975fcfa192f84d4!2sNotre-Dame%20de%20Paris!5e0!3m2!1sen!2sfr!4v1635789012345!5m2!1sen!2sfr"
+                                        width="100%" 
+                                        height="100%" 
+                                        style="border:0;" 
+                                        allowfullscreen="" 
+                                        loading="lazy">
+                                    </iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal de réservation -->
+    <div id="reservationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 relative">
+            <button onclick="closeReservation()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-calendar-plus text-2xl text-white"></i>
+                </div>
+                <h2 class="font-playfair text-3xl font-bold text-gray-900 mb-2">Réserver une leçon</h2>
+                <p class="text-gray-600">Commencez votre formation dès aujourd'hui</p>
+            </div>
+            
+            <form id="reservationForm" onsubmit="submitReservation(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Service souhaité</label>
+                        <select id="serviceType" class="form-input" required>
+                            <option value="">Choisissez un service</option>
+                            <option value="code">Formation Code (299€)</option>
+                            <option value="permisB">Permis B (1299€)</option>
+                            <option value="aac">Conduite Accompagnée (1199€)</option>
+                            <option value="moto">Permis Moto (899€)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Prénom</label>
+                            <input type="text" id="resFirstName" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Nom</label>
+                            <input type="text" id="resLastName" class="form-input" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                        <input type="email" id="resEmail" class="form-input" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Téléphone</label>
+                        <input type="tel" id="resPhone" class="form-input" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary w-full mt-8 text-lg py-4">
+                    <i class="fas fa-check-circle mr-3"></i>
+                    Confirmer la réservation
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Navigation and Page Management
+        let currentPage = 'accueil';
+        
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate corresponding nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(pageId)) {
+                    link.classList.add('active');
+                }
+            });
+            
+            currentPage = pageId;
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Trigger animations
+            setTimeout(() => {
+                animateElements();
+            }, 100);
+        }
+        
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('open');
+        }
+        
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Animation on scroll
+        function animateElements() {
+            const elements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        // FAQ Toggle
+        function toggleFAQ(id) {
+            const answer = document.getElementById(`faq-answer-${id}`);
+            const icon = document.getElementById(`faq-icon-${id}`);
+            
+            if (answer.classList.contains('open')) {
+                answer.classList.remove('open');
+                icon.classList.remove('fa-minus');
+                icon.classList.add('fa-plus');
+            } else {
+                // Close all other FAQs
+                document.querySelectorAll('.faq-answer').forEach(item => {
+                    item.classList.remove('open');
+                });
+                document.querySelectorAll('[id^="faq-icon-"]').forEach(item => {
+                    item.classList.remove('fa-minus');
+                    item.classList.add('fa-plus');
+                });
+                
+                // Open selected FAQ
+                answer.classList.add('open');
+                icon.classList.remove('fa-plus');
+                icon.classList.add('fa-minus');
+            }
+        }
+        
+        // Contact Form
+        function submitContactForm(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const submitText = document.getElementById('submitText');
+            const submitLoading = document.getElementById('submitLoading');
+            const formMessage = document.getElementById('formMessage');
+            
+            // Show loading
+            submitText.classList.add('hidden');
+            submitLoading.classList.remove('hidden');
+            submitBtn.disabled = true;
+            
+            // Simulate form submission
+            setTimeout(() => {
+                // Hide loading
+                submitText.classList.remove('hidden');
+                submitLoading.classList.add('hidden');
+                submitBtn.disabled = false;
+                
+                // Show success message
+                formMessage.innerHTML = `
+                    <div class="message success">
+                        <i class="fas fa-check-circle mr-3"></i>
+                        Votre message a été envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.
+                    </div>
+                `;
+                
+                // Reset form
+                document.getElementById('contactForm').reset();
+                
+                // Clear message after 5 seconds
+                setTimeout(() => {
+                    formMessage.innerHTML = '';
+                }, 5000);
+            }, 2000);
+        }
+        
+        // Reservation Modal
+        function openReservation(service = '') {
+            const modal = document.getElementById('reservationModal');
+            modal.classList.remove('hidden');
+            
+            if (service) {
+                document.getElementById('serviceType').value = service;
+            }
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeReservation() {
+            const modal = document.getElementById('reservationModal');
+            modal.classList.add('hidden');
+            
+            // Restore body scroll
+            document.body.style.overflow = 'auto';
+        }
+        
+        function submitReservation(event) {
+            event.preventDefault();
+            
+            // Simulate reservation submission
+            alert('Réservation confirmée ! Nous vous contacterons sous 24h pour finaliser votre inscription.');
+            closeReservation();
+            
+            // Reset form
+            document.getElementById('reservationForm').reset();
+        }
+        
+        // Form Validation
+        function validateForm(formId) {
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                const errorDiv = input.parentNode.querySelector('.error-message');
+                
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    if (errorDiv) {
+                        errorDiv.textContent = 'Ce champ est requis';
+                        errorDiv.classList.remove('hidden');
+                    }
+                    isValid = false;
+                } else {
+                    input.classList.remove('error');
+                    input.classList.add('success');
+                    if (errorDiv) {
+                        errorDiv.classList.add('hidden');
+                    }
+                }
+                
+                // Email validation
+                if (input.type === 'email' && input.value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(input.value)) {
+                        input.classList.add('error');
+                        if (errorDiv) {
+                            errorDiv.textContent = 'Email invalide';
+                            errorDiv.classList.remove('hidden');
+                        }
+                        isValid = false;
+                    }
+                }
+            });
+            
+            return isValid;
+        }
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('reservationModal');
+            if (event.target === modal) {
+                closeReservation();
+            }
+        });
+        
+        // Initialize animations on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            animateElements();
+            
+            // Add scroll listener for animations
+            window.addEventListener('scroll', animateElements);
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ff4a6d706c022d',t:'MTc1ODAxNDQ1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
